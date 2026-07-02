@@ -1,0 +1,1412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laura & Emma — Europe 2026</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --london:    #2D6A9F;
+  --paris:     #B5456A;
+  --geneva:    #2E7D52;
+  --bilbao:    #C4721F;
+  --santander: #B87A10;
+  --barcelona: #B52619;
+  --bg: #F5F4F1;
+  --card: #FFFFFF;
+  --border: #E4E4E0;
+  --text: #1A1A1A;
+  --muted: #777;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* ── HEADER ── */
+.trip-header {
+  background: linear-gradient(160deg, #0F2027 0%, #203A43 50%, #2C5364 100%);
+  color: #fff;
+  text-align: center;
+  padding: 2rem 1rem 1.5rem;
+}
+.trip-header .flag-row { font-size: 1.5rem; letter-spacing: 4px; margin-bottom: 0.4rem; }
+.trip-header h1 { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.5px; }
+.trip-header .subtitle { font-size: 0.85rem; opacity: 0.7; margin-top: 0.25rem; }
+.trip-header .route {
+  display: flex; gap: 0.4rem; align-items: center; justify-content: center;
+  flex-wrap: wrap; font-size: 0.78rem; opacity: 0.85; margin-top: 0.5rem;
+}
+.route-sep { opacity: 0.5; }
+
+/* ── ALERTS ── */
+.alert-bar {
+  padding: 0.6rem 1rem;
+  font-size: 0.82rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  border-left: 4px solid;
+}
+.alert-bar.warn { background: #FFF8E1; border-color: #F4A622; color: #7A5200; }
+.alert-bar.danger { background: #FDECEC; border-color: #D83030; color: #7A1010; }
+.alert-icon { flex-shrink: 0; margin-top: 1px; }
+
+/* ── CITY NAV ── */
+.city-nav {
+  position: sticky; top: 0; z-index: 100;
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.city-nav::-webkit-scrollbar { display: none; }
+.city-nav a {
+  padding: 0.65rem 0.9rem;
+  font-size: 0.78rem; font-weight: 600;
+  white-space: nowrap; text-decoration: none;
+  color: #888;
+  border-bottom: 2.5px solid transparent;
+  transition: color 0.15s, border-color 0.15s;
+}
+.city-nav a:hover { color: #333; }
+.city-nav a.active { color: var(--active-color, #2D6A9F); border-bottom-color: var(--active-color, #2D6A9F); }
+
+/* ── LAYOUT ── */
+.content { max-width: 680px; margin: 0 auto; padding: 1rem; }
+
+/* ── CITY SECTION ── */
+.city-section { margin-bottom: 2.5rem; scroll-margin-top: 48px; }
+.city-title-row {
+  display: flex; align-items: center; gap: 0.6rem;
+  padding: 0.5rem 0 0.75rem;
+}
+.city-pip { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.city-title { font-size: 1.3rem; font-weight: 800; }
+.city-date-range { margin-left: auto; font-size: 0.78rem; color: var(--muted); font-weight: 500; }
+
+/* ── CARDS ── */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  margin-bottom: 0.75rem;
+  overflow: hidden;
+}
+.card-head {
+  padding: 0.6rem 0.9rem;
+  font-size: 0.78rem; font-weight: 700;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 0.4rem;
+  text-transform: uppercase; letter-spacing: 0.04em;
+}
+.card-body { padding: 0.75rem 0.9rem; }
+
+/* ── INFO GRID ── */
+.info-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 0.6rem; margin-bottom: 0.75rem;
+}
+.info-tile {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 0.75rem 0.9rem;
+}
+.tile-label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 0.2rem; }
+.tile-value { font-weight: 700; font-size: 0.9rem; line-height: 1.3; }
+.tile-sub { font-size: 0.75rem; color: var(--muted); margin-top: 0.1rem; }
+.weather-temp { font-size: 1.4rem; font-weight: 800; }
+
+/* ── BADGE ── */
+.badge {
+  display: inline-block; padding: 1px 7px;
+  border-radius: 99px; font-size: 0.68rem; font-weight: 700;
+  vertical-align: middle;
+}
+.badge-green { background: #D5F5E3; color: #1A7A40; }
+.badge-yellow { background: #FEF3CD; color: #996800; }
+.badge-red { background: #FDEDEC; color: #B02020; }
+
+/* ── TRANSIT STEPS ── */
+.transit-step {
+  display: flex; align-items: flex-start; gap: 0.65rem;
+  padding: 0.4rem 0;
+  font-size: 0.83rem;
+  border-bottom: 1px solid #f2f2f2;
+}
+.transit-step:last-child { border-bottom: none; }
+.transit-icon { font-size: 1rem; flex-shrink: 0; padding-top: 1px; }
+.transit-body { flex: 1; }
+.transit-body strong { display: block; margin-bottom: 1px; }
+.transit-body small { color: var(--muted); }
+.transit-time { font-size: 0.75rem; font-weight: 700; color: #555; white-space: nowrap; padding-top: 2px; }
+
+/* ── DAY CARD ── */
+.day-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  margin-bottom: 0.65rem;
+  overflow: hidden;
+}
+.day-head {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 0.55rem 0.9rem;
+  color: #fff; font-size: 0.83rem; font-weight: 700;
+}
+.day-tag { font-weight: 500; opacity: 0.9; font-size: 0.76rem; }
+.day-body { padding: 0.5rem 0.9rem; }
+
+.event {
+  display: flex; gap: 0.65rem;
+  padding: 0.35rem 0;
+  font-size: 0.83rem;
+  border-bottom: 1px solid #F2F2F0;
+}
+.event:last-child { border-bottom: none; }
+.event-time {
+  min-width: 3.8rem; font-weight: 700; color: #666;
+  font-size: 0.75rem; padding-top: 2px; flex-shrink: 0;
+}
+.event-desc { flex: 1; line-height: 1.45; }
+
+/* ── CONTACTS ── */
+.contact {
+  display: flex; align-items: center; gap: 0.65rem;
+  padding: 0.4rem 0;
+  font-size: 0.83rem;
+  border-bottom: 1px solid #f2f2f2;
+}
+.contact:last-child { border-bottom: none; }
+.contact-avatar {
+  width: 30px; height: 30px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.85rem; flex-shrink: 0;
+}
+.contact-name { font-weight: 700; }
+.contact-role { font-size: 0.74rem; color: var(--muted); }
+
+/* ── TODO LIST ── */
+.todo-item {
+  display: flex; align-items: center; gap: 0.65rem;
+  padding: 0.45rem 0;
+  font-size: 0.83rem;
+  border-bottom: 1px solid #F2F2F0;
+  cursor: pointer; user-select: none;
+}
+.todo-item:last-child { border-bottom: none; }
+.todo-box {
+  width: 19px; height: 19px; flex-shrink: 0;
+  border: 2px solid #CCC; border-radius: 5px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; transition: all 0.15s;
+}
+.todo-item.done .todo-box { background: #27AE60; border-color: #27AE60; color: #fff; }
+.todo-item.done .todo-label { text-decoration: line-through; color: #AAA; }
+
+/* ── FOOTER ── */
+.footer { text-align: center; font-size: 0.75rem; color: #BBB; padding: 1.5rem 1rem 2rem; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="trip-header">
+  <div class="flag-row">🇬🇧 🇫🇷 🇨🇭 🇪🇸</div>
+  <h1>Laura &amp; Emma's Europe 2026</h1>
+  <div class="subtitle">July 5 – 19</div>
+  <div class="route">
+    <span>London</span><span class="route-sep">→</span>
+    <span>Paris</span><span class="route-sep">→</span>
+    <span>Geneva</span><span class="route-sep">→</span>
+    <span>Bilbao</span><span class="route-sep">→</span>
+    <span>Santander</span><span class="route-sep">→</span>
+    <span>Barcelona</span>
+  </div>
+</div>
+
+<!-- ALERTS -->
+<div class="alert-bar danger">
+  <span class="alert-icon">⚠️</span>
+  <span><strong>Action needed:</strong> Add passport info for Eurostar (July 9, London → Paris)</span>
+</div>
+<div class="alert-bar warn">
+  <span class="alert-icon">⏰</span>
+  <span><strong>Early start July 17:</strong> Staying in Santander → depart 6:30 AM for Bilbao Airport (1.5 hr drive). Set two alarms!</span>
+</div>
+
+<!-- CITY NAV -->
+<nav class="city-nav" id="cityNav">
+  <a href="#london"    style="--active-color: var(--london)">🇬🇧 London</a>
+  <a href="#paris"     style="--active-color: var(--paris)">🇫🇷 Paris</a>
+  <a href="#geneva"    style="--active-color: var(--geneva)">🇨🇭 Geneva</a>
+  <a href="#bilbao"    style="--active-color: var(--bilbao)">🇪🇸 Bilbao</a>
+  <a href="#santander" style="--active-color: var(--santander)">🏖️ Santander</a>
+  <a href="#barcelona" style="--active-color: var(--barcelona)">🥂 Barcelona</a>
+</nav>
+
+<div class="content">
+
+  <!-- ═══════════════ LONDON ═══════════════ -->
+  <div class="city-section" id="london">
+    <div class="city-title-row">
+      <div class="city-pip" style="background:var(--london)"></div>
+      <div class="city-title">London</div>
+      <div class="city-date-range">July 5–8</div>
+    </div>
+
+    <div class="info-grid">
+      <div class="info-tile">
+        <div class="tile-label">🏠 Staying At</div>
+        <div class="tile-value">Kate's House</div>
+        <div class="tile-sub">3 nights (Jul 6–8)</div>
+      </div>
+      <div class="info-tile">
+        <div class="tile-label">🌤️ July Weather</div>
+        <div class="weather-temp">21°C · 70°F</div>
+        <div class="tile-sub">Partly cloudy, pack a light rain jacket</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head" style="color:var(--london)">✈️ Outbound Flight · AA 136</div>
+      <div class="card-body">
+        <div class="transit-step">
+          <span class="transit-icon">🛫</span>
+          <div class="transit-body">
+            <strong>Los Angeles (LAX) → London Heathrow (LHR)</strong>
+            <small>American Airlines 136 · Boeing 777-300ER · Coach (T)</small>
+          </div>
+          <span class="transit-time">Sun Jul 5 · 6:10 PM</span>
+        </div>
+        <div class="transit-step">
+          <span class="transit-icon">🛬</span>
+          <div class="transit-body">
+            <strong>Arrives London Heathrow (LHR)</strong>
+            <small>Laura Stein &amp; Emma Stein</small>
+          </div>
+          <span class="transit-time">Mon Jul 6 · 12:45 PM</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head" style="color:var(--london)">✈️ Airport → Kate's House</div>
+      <div class="card-body">
+        <div style="font-size:0.74rem;color:var(--muted);margin-bottom:0.5rem">Heathrow (LHR) is most common — check your ticket</div>
+        <div class="transit-step">
+          <span class="transit-icon">🚄</span>
+          <div class="transit-body">
+            <strong>Heathrow Express</strong>
+            <small>to Paddington — fastest option</small>
+          </div>
+          <span class="transit-time">15 min · £25</span>
+        </div>
+        <div class="transit-step">
+          <span class="transit-icon">🚇</span>
+          <div class="transit-body">
+            <strong>Elizabeth Line</strong>
+            <small>Heathrow → central London, good deal</small>
+          </div>
+          <span class="transit-time">30 min · £13</span>
+        </div>
+        <div class="transit-step">
+          <span class="transit-icon">🚕</span>
+          <div class="transit-body">
+            <strong>Taxi / Uber</strong>
+            <small>Most convenient with luggage</small>
+          </div>
+          <span class="transit-time">45–60 min · £45–65</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="day-card">
+      <div class="day-head" style="background:var(--london)">
+        <span>Sunday, July 5</span><span class="day-tag">✈️ Departure Day</span>
+      </div>
+      <div class="day-body">
+        <div class="event">
+          <span class="event-time">6:10 PM</span>
+          <span class="event-desc">✈️ AA 136 departs LAX → LHR · Boeing 777-300ER · arrive next day 12:45 PM</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="day-card">
+      <div class="day-head" style="background:var(--london)">
+        <span>Monday, July 6</span><span class="day-tag">🛬 Arrive 12:45 PM</span>
+      </div>
+      <div class="day-body">
+        <div class="event">
+          <span class="event-time">12:45 PM</span>
+          <span class="event-desc">🛬 Land at Heathrow (LHR) · clear customs → head to Kate's</span>
+        </div>
+        <div class="event">
+          <span class="event-time">Morning</span>
+          <span class="event-desc">🕐 Big Ben &amp; Houses of Parliament — photo stop on Westminster Bridge</span>
+        </div>
+        <div class="event">
+          <span class="event-time">Morning</span>
+          <span class="event-desc">⛪ Westminster Abbey — stunning Gothic interior, worth going in</span>
+        </div>
+        <div class="event">
+          <span class="event-time">Afternoon</span>
+          <span class="event-desc">🌿 St. James's Park → stroll toward Buckingham Palace</span>
+        </div>
+        <div class="event">
+          <span class="event-time">Afternoon</span>
+          <span class="event-desc">🫖 High Tea — <strong>book ahead!</strong> The Ritz, Fortnum &amp; Mason, or Claridge's</span>
+        </div>
+        <div class="event">
+          <span class="event-time">Evening</span>
+          <span class="event-desc">🎭 Covent Garden — street performers, shops, dinner</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="day-card">
+      <div class="day-head" style="background:var(--london)">
+        <span>Tuesday, July 7</span><span class="day-tag">🏡 London Neighborhoods</span>
+      </div>
+      <div class="day-body">
+        <div class="event">
+          <span class="event-time">Morning</span>
+          <span class="event-desc">🌹 Regent's Park — rose gardens are peak beautiful in July</span>
+        </div>
+        <div class="event">
+          <span class="event-time">Midday</span>
+          <span class="event-desc">🏡 Notting Hill — colorful houses, Portobello Road, indie boutiques</span>
+        </div>
+        <div class="event">
+          <span class="event-time">Afternoon</span>
+          <span class="event-desc">🥩 Borough Market — open Tuesdays! Street food, cheese, pastries, amazing energy</span>
+        </div>
+        <div class="event">
+          <span class="event-time">Evening</span>
+          <span class="event-desc">🌆 Explore more of London — dinner out</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="day-card">
+      <div class="day-head" style="background:var(--london)">
+        <span>Wednesday, July 8</span><span class="day-tag">🚂 Oxford Day Trip</span>
+      </div>
+      <div class="day-body">
+        <div class="event">
+          <span class="event-time">~9:00 AM</span>
+          <span class="event-desc">🚂 Train: London Paddington → Oxford (~1 hr, trains run every 30 min)</span>
+        </div>
+        <div class="event">
+          <span class="event-time">Morning</span>
+          <span class="event-desc">🎓 Walk the university — Christ Church, Bodleian Library, Radcliffe Camera, covered market</span>
+        </div>
+        <div class="event">
+          <span class="event-time">Afternoon</span>
+          <span class="event-desc">🛶 <strong>Chauffeur Punt on the River Cherwell</strong> — inquiry sent to <a href="https://www.oxfordpunting.co.uk/hire-a-chauffeur/#book" target="_blank" style="color:var(--london)">Oxford Punting</a> · <span class="badge badge-yellow">Awaiting Confirmation</span></span>
+        </div>
+        <div class="event">
+          <span class="event-time">Tip</span>
+          <span class="event-desc">🍺 Grab a pint at The Turf Tavern — hidden medieval pub, one of Oxford's best</span>
+        </div>
+        <div class="event">
+          <span class="event-time">~6:00 PM</span>
+          <span class="event-desc">🚂 Train back to London Paddington</span>
+        </div>
+        <div class="event">
+          <span class="event-time">Evening</span>
+          <span class="event-desc">🧳 Pack for Paris — Eurostar tomorrow morning</span>
+        </div>
+        <div class="event">
+          <span class="event-time">Reminder</span>
+          <span class="event-desc">⚠️ Confirm passport info is added to Eurostar booking</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head" style="color:#2D7D46">⚽ World Cup 2026 — European Kickoff Times</div>
+      <div class="card-body">
+        <div style="font-size:0.74rem;color:var(--muted);margin-bottom:0.6rem">Games in USA/Canada/Mexico — times below are <strong>your local time</strong> in each city. Most games kick off at 3 PM or 6 PM ET.</div>
+        <div class="transit-step">
+          <span class="transit-icon">🏟️</span>
+          <div class="transit-body">
+            <strong>Quarterfinals — July 9–10 · Paris</strong>
+            <small>3 PM ET = 9 PM Paris · 6 PM ET = midnight Paris</small>
+          </div>
+        </div>
+        <div class="transit-step">
+          <span class="transit-icon">🏟️</span>
+          <div class="transit-body">
+            <strong>Semifinals — July 14–15 · Geneva &amp; Spain</strong>
+            <small>3 PM ET = 9 PM local · 6 PM ET = midnight local</small>
+          </div>
+        </div>
+        <div class="transit-step">
+          <span class="transit-icon">🥉</span>
+          <div class="transit-body">
+            <strong>Third Place — July 18 · Barcelona</strong>
+            <small>3 PM ET = 9 PM Barcelona · 6 PM ET = midnight</small>
+          </div>
+        </div>
+        <div class="transit-step">
+          <span class="transit-icon">🏆</span>
+          <div class="transit-body">
+            <strong>THE FINAL — July 19 · MetLife Stadium, NJ</strong>
+            <small>You fly home July 19 — you could land in time to watch! 6 PM ET kickoff = game time when you arrive 🎉</small>
+          </div>
+        </div>
+        <div style="font-size:0.72rem;color:var(--muted);margin-top:0.5rem">Verify exact times at fifa.com — kickoff times TBC closer to the tournament</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head" style="color:var(--london)">🌾 Gluten-Free Picks · London</div>
+      <div class="card-body">
+        <div style="font-size:0.72rem;color:var(--muted);margin-bottom:0.5rem">Always tell your server — verify current menus before you go</div>
+        <div class="transit-step">
+          <span class="transit-icon">1.</span>
+          <div class="transit-body"><strong>Niche</strong><small>100% dedicated GF restaurant · Islington · Full French-inspired menu, totally safe</small></div>
+        </div>
+        <div class="transit-step">
+          <span class="transit-icon">2.</span>
+          <div class="transit-body"><strong>Wahaca</strong><small>Mexican chain with a comprehensive clearly-labeled GF menu · Multiple London locations</small></div>
+        </div>
+        <div class="transit-step">
+          <span class="transit-icon">3.</span>
+          <div class="transit-body"><strong>Ottolenghi</strong><small>Famous Mediterranean deli — GF options clearly marked · Notting Hill + other locations</small></div>
+        </div>
+        <div class="transit-step">
+          <span class="transit-icon">4.</span>
+          <div class="transit-body"><strong>Crosstown Doughnuts</strong><small>Artisan doughnuts with dedicated GF options · Multiple London spots</small></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head" style="color:var(--london)">⭐ For Emma (16) · London</div>
+      <div class="card-body">
+        <div class="transit-step">
+          <span class="transit-icon">🚂</span>
+          <div class="transit-body"><strong>Platform 9¾ — King's Cross</strong><small>Harry Potter photo op · Free · Costume props + a cart stuck in the wall</small></div>
+        </div>
+        <div class="transit-step">
+          <span class="transit-icon">🎸</span>
+          <div class="transit-body"><strong>Camden Market</strong><small>Street food, vintage fashion, live music, alternative culture — teens love it</small></div>
+        </div>
+        <div class="transit-step">
+          <span class="transit-icon">🎨</span>
+          <div class="transit-body"><strong>Shoreditch Street Art Walk</strong><small>World-class murals around Brick Lane · Free · Best street art scene in the city</small></div>
+        </div>
+        <div class="transit-step">
+          <span class="transit-icon">🦕</span>
+          <div class="transit-body"><strong>Natural History Museum</strong><small>Completely free! Blue whale skeleton, dinosaurs, gemstones — genuinely great for any age</small></div>
+        </div>
+        <div class="transit-step">
+          <span class="transit-icon">🌿</span>
+          <div class="transit-body"><strong>Sky Garden — 20 Fenchurch St</strong><small>Free rooftop garden with 360° London views · Book a slot online — fills up fast</small></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head" style="color:var(--london)">👥 London Contacts</div>
+      <div class="card-body">
+        <div class="contact">
+          <div class="contact-avatar" style="background:#EBF5FB">🏠</div>
+          <div>
+            <div class="contact-name">Kate</div>
+            <div class="contact-role">Host · July 5–8</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ PARIS ═══════════════ -->
+  <div class="city-section" id="paris">
+    <div class="city-title-row">
+      <div class="city-pip" style="background:var(--paris)"></div>
+      <div class="city-title">Paris</div>
+      <div class="city-date-range">July 9–12</div>
+    </div>
+
+    <div class="info-grid">
+      <div class="info-tile">
+        <div class="tile-label">🏨 Jul 9–10</div>
+        <div class="tile-value">Hotel Maison Traversière</div>
+        <div class="tile-sub">Near Meredith · <span class="badge badge-green">Booked</span></div>
+      </div>
+      <div class="info-tile">
+        <div class="tile-label">🏨 Jul 11–12</div>
+        <div class="tile-value">Le Méridien Arc de Triomphe</div>
+        <div class="tile-sub">Booked by Josh · <span class="badge badge-green">Booked</span></div>
+      </div>
+    </div>
+
+    <div class="info-grid">
+      <div class="info-tile">
+        <div class="tile-label">🌤️ July Weather</div>
+        <div class="weather-temp">24°C · 75°F</div>
+        <div class="tile-sub">Warm &amp; sunny, light layers for evenings</div>
+      </div>
+      <div class="info-tile">
+        <div class="tile-label">📍 Meredith's Address</div>
+        <div class="tile-value" style="font-size:0.85rem">61 Avenue Daumesnil</div>
+        <div class="tile-sub">12th arrondissement</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head" style="color:var(--paris)">🚄 Eurostar: London → Paris · ⚠️ Add Passports</div>
+      <div class="card-body">
+        <div style="font-size:0.74rem;color:var(--muted);margin-bottom:0.5rem">St Pancras → Gare du Nord · ~2h 15min · Booked</div>
+        <div class="transit-step">
+          <span class="transit-icon">🚇</span>
+          <div class="transit-body">
+            <strong>Metro: Gare du Nord → Hotel Maison Traversière</strong>
+            <small>Line 4 to Châtelet → Line 1 to Bastille → Line 8 to Ledru-Rollin</small>
+          </div>
+          <span class="transit-time">30–40 min</span>
+        </div>
+        <div class="transit-step">
+          <span class="transit-icon">🚕</span>
+          <div class="transit-body">
+            <strong>Taxi from Gare du Nord</strong>
+            <small>Easy with luggage after a long travel day</small>
+          </div>
+          <span class="transit-time">20–30 min · €20–30</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="day-card">
+      <div class="day-head" style="background:var(--paris)">
+        <span>Thursday, July 9</span><span class="day-tag">🚄 Eurostar Day</span>
+      </div>
+      <div class="day-body">
+        <div class="event">
+          <span class="event-time">Morning</span>
+          <span class="event-desc">🚄 Eurostar: London St Pancras → Paris Gare du Nord</span>
+        </div>
+        <div class="event">
+          <span class="event-time">Afternoon</span>
+          <span class="event-desc">🏨 Check in: Hotel Maison Traversière</span>
+        </div>
+        <div class="event">
+          <span class="event-time">Evening</span>
+          <span class="event-desc">🍽️ Dinner with Meredith at her apartment — 61 Avenue Daumesnil</span>
+        </div>
+        <div class="event">
+          <span class="event-time">⚽ Tonight</span>
+          <span class="event-desc">World Cup Quarterfinal — ~9 PM Paris local (3 PM ET game) · check FIFA schedule</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="day-card">
+      <div class="day-head" style="background:var(--paris)">
+        <span>Friday, July 10</span>
+      </div>
+      <div class="day-body">
+        <div class="event">
+          <span class="event-time">Morning</span>
+          <span class="event-desc">🎨 Walk Montmartre &amp; arts districts — do this first while energy is fresh</span>
+        </div>
+        <div class="event">
+          <span class="event-time">Midday</span>
+          <span class="event-desc">🌿 Tuileries Garden stroll — just outside the Louvre, perfect pre-visit</span>
+        </div>
+        <div class="event">
+          <span class="event-time">2:00 PM</span>
+          <span class="event-desc">🖼️ <strong>Louvre Museum</strong> — Permanent Collections · Ticket #75126078369932871 · €32 · Laura Stein · <span class="badge badge-green">Booked</span><br><small style="color:var(--muted)">Enter via Carrousel or Porte des Lions · Metro: Line 1/7 Palais-Royal or Line 14 Pyramides · Bring ID</small></span>
+        </div>
+        <div class="event">
+          <span class="event-time">Evening</span>
+          <span class="event-desc">🏨 Check out Hotel Maison Traversière → Check in Le Méridien Arc de Triomphe</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="day-card">
+      <div class="day-head" style="background:var(--paris)">
+        <span>Saturday, July 11</span>
+      </div>
+      <div class="day-body">
+        <div class="event">
+          <span class="event-time">Daytime</span>
+          <span class="event-desc">🏛️ Explore 8th arrondissement &amp; Champs-Élysées area</span>
+        </div>
+        <div class="event">
+          <span class="event-time">11:00 PM</span>
+          <span class="event-desc">🗼 Eiffel Tower — 2nd Floor Viewing · 2 tickets <span class="badge badge-green">Booked</span></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="day-card">
+      <div class="day-head" style="background:var(--paris)">
+        <span>Sunday, July 12</span><span class="day-tag">🚂 Geneva tomorrow</span>
+      </div>
+      <div class="day-body">
+        <div class="event">
+          <span class="event-time">~9:00 AM</span>
+          <span class="event-desc">🚂 RER C → <strong>Versailles Château Rive Gauche</strong> (~35 min from Paris — make sure it says this station!)</span>
+        </div>
+        <div class="event">
+          <span class="event-time">Arrive</span>
+          <span class="event-desc">🏃 Exit station → walk into McDonald's → exit back-right door → through mall past video game stores → corner shop full of bikes</span>
+        </div>
+        <div class="event">
+          <span class="event-time">Meet</span>
+          <span class="event-desc">🚲 <strong>Unlimited Biking Versailles</strong> — 10 Avenue du Général de Gaulle · Arrive 15 min early to check in · Bring photo ID + credit card (required)</span>
+        </div>
+        <div class="event">
+          <span class="event-time">Tour</span>
+          <span class="event-desc">🏰 Guided bike tour: Palace grounds, Grand Canal, Grand Trianon, Petit Trianon, Marie Antoinette's Estate · Adult €89 · <a href="mailto:sales@unlimitedbiking.com" style="color:var(--paris)">sales@unlimitedbiking.com</a> · +33 1 82 88 80 96</span>
+        </div>
+        <div class="event">
+          <span class="event-time">2:00 PM</span>
+          <span class="event-desc">Leave Versailles</span>
+        </div>
+        <div class="event">
+          <span class="event-time">5:00 PM</span>
+          <span class="event-desc">🚂 Back in Paris</span>
+        </div>
+        <div class="event">
+          <span class="event-time">6:30 PM</span>
+          <span class="event-desc">🍽️ Dinner — with Jodi &amp; Kenzi</span>
+        </div>
+        <div class="event">
+          <span class="event-time">9:30 PM</span>
+          <span class="event-desc">🛥️ Seine River Cruise — 2 tickets <span class="badge badge-green">Booked</span></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head" style="color:var(--paris)">🌾 Gluten-Free Picks · Paris</div>
+      <div class="card-body">
+        <div style="font-size:0.72rem;color:var(--muted);margin-bottom:0.5rem">Paris can be tricky for GF — these are the safest bets</div>
+        <div class="transit-step">
+          <span class="transit-icon">1.</span>
+          <div class="transit-body"><strong>Helmut Newcake</strong><small>100% GF French bakery · croissants, éclairs, macarons all safe · 2 Paris locations · An absolute must</small></div>
+        </div>
+        <div class="transit-step">
+          <span class="transit-icon">2.</span>
+          <div class="transit-body"><strong>NoGlu</strong><small>100% GF restaurant + bakery · Full French menu, zero cross-contamination risk</small></div>
+        </div>
+        <div class="transit-step">
+          <span class="transit-icon">3.</span>
+          <div class="transit-body"><strong>Wild & The Moon</strong><small>Plant-based café, every item GF-labeled · Multiple Paris locations · Great smoothie bowls</small></div>
+        </div>
+        <div class="transit-step">
+          <span class="transit-icon">4.</span>
+          <div class="transit-body"><strong>Café Pinson</strong><small>Vegan-friendly in Le Marais · Many GF options clearly marked · Great brunch spot</small></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head" style="color:var(--paris)">⭐ For Emma (16) · Paris</div>
+      <div class="card-body">
+        <div class="transit-step">
+          <span class="transit-icon">🧆</span>
+          <div class="transit-body"><strong>Le Marais Neighborhood</strong><small>Street art, vintage shops, best falafel in Paris at L'As du Fallafel — teens love this area</small></div>
+        </div>
+        <div class="transit-step">
+          <span class="transit-icon">🎭</span>
+          <div class="transit-body"><strong>Centre Pompidou</strong><small>Wild modern art + incredible rooftop views · Free for under 18! · Very cool building inside and out</small></div>
+        </div>
+        <div class="transit-step">
+          <span class="transit-icon">📚</span>
+          <div class="transit-body"><strong>Shakespeare and Company Bookshop</strong><small>Iconic, magical bookshop on the Seine · Get a book stamped · Very Instagrammable</small></div>
+        </div>
+        <div class="transit-step">
+          <span class="transit-icon">🏬</span>
+          <div class="transit-body"><strong>Galeries Lafayette Rooftop</strong><small>Free rooftop terrace · Stunning dome interior + Paris views · Perfect photo stop</small></div>
+        </div>
+        <div class="transit-step">
+          <span class="transit-icon">🧺</span>
+          <div class="transit-body"><strong>Picnic at Trocadéro</strong><small>Eiffel Tower views, street performers, locals + tourists — classic Paris teen moment</small></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head" style="color:var(--paris)">👥 Paris Contacts</div>
+      <div class="card-body">
+        <div class="contact">
+          <div class="contact-avatar" style="background:#FDEDEC">🍽️</div>
+          <div>
+            <div class="contact-name">Meredith</div>
+            <div class="contact-role">61 Avenue Daumesnil · Dinner July 9</div>
+          </div>
+        </div>
+        <div class="contact">
+          <div class="contact-avatar" style="background:#EBF5FB">👯</div>
+          <div>
+            <div class="contact-name">Jodi &amp; Kenzi</div>
+            <div class="contact-role">Dinner &amp; Seine Cruise · July 12</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ GENEVA ═══════════════ -->
+  <div class="city-section" id="geneva">
+    <div class="city-title-row">
+      <div class="city-pip" style="background:var(--geneva)"></div>
+      <div class="city-title">Geneva</div>
+      <div class="city-date-range">July 13–14</div>
+    </div>
+
+    <div class="info-grid">
+      <div class="info-tile">
+        <div class="tile-label">🏠 Staying With</div>
+        <div class="tile-value">Katie &amp; Dave</div>
+        <div class="tile-sub">2 nights</div>
+      </div>
+      <div class="info-tile">
+        <div class="tile-label">🌤️ July Weather</div>
+        <div class="weather-temp">25°C · 77°F</div>
+        <div class="tile-sub">Warm &amp; clear — Lake Geneva is stunning</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head" style="color:var(--geneva)">🚂 Eurorail: Paris → Geneva · <span class="badge badge-green" style="font-size:0.68rem">Booked</span></div>
+      <div class="card-body">
+        <div style="font-size:0.74rem;color:var(--muted);margin-bottom:0.5rem">Arrive Geneva Cornavin at 1:20 PM · July 13</div>
+        <div class="transit-step">
+          <span class="transit-icon">🚋</span>
+          <div class="transit-body">
+            <strong>Tram 15 or Bus</strong>
+            <small>Geneva station → city / Katie &amp; Dave's</small>
+          </div>
+          <span class="transit-time">10–20 min · CHF 3</span>
+        </div>
+        <div class="transit-step">
+          <span class="transit-icon">🚕</span>
+          <div class="transit-body">
+            <strong>Taxi from Geneva Cornavin</strong>
+            <small>Geneva is compact — nothing is far</small>
+          </div>
+          <span class="transit-time">10–15 min · CHF 20–30</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="day-card">
+      <div class="day-head" style="background:var(--geneva)">
+        <span>Monday, July 13</span><span class="day-tag">🚂 Arrive 1:20 PM</span>
+      </div>
+      <div class="day-body">
+        <div class="event">
+          <span class="event-time">1:20 PM</span>
+          <span class="event-desc">🚂 Arrive Geneva Cornavin by Eurorail</span>
+        </div>
+        <div class="event">
+          <span class="event-time">Afternoon</span>
+          <span class="event-desc">🏠 Settle in with Katie &amp; Dave</span>
+        </div>
+        <div class="event">
+          <span class="event-time">Evening</span>
+          <span class="event-desc">🌊 Stroll Lake Geneva, dinner with Katie &amp; Dave</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="day-card">
+      <div class="day-head" style="background:var(--geneva)">
+        <span>Tuesday, July 14</span><span class="day-tag">✈️ Fly to Bilbao</span>
+      </div>
+      <div class="day-body">
+        <div class="event">
+          <span class="event-time">Morning</span>
+          <span class="event-desc">🌄 Final morning with Katie &amp; Dave</span>
+        </div>
+        <div class="event">
+          <span class="event-time">Afternoon</span>
+          <span class="event-desc">✈️ Fly: Geneva → Bilbao</span>
+        </div>
+        <div class="event">
+          <span class="event-time">Evening</span>
+          <span class="event-desc">🏨 Check in near Bilbao airport</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head" style="color:var(--geneva)">🌾 Gluten-Free Picks · Geneva</div>
+      <div class="card-body">
+        <div style="font-size:0.72rem;color:var(--muted);margin-bottom:0.5rem">Switzerland has excellent GF awareness — most restaurants label clearly, always confirm with server</div>
+        <div class="transit-step">
+          <span class="transit-icon">1.</span>
+          <div class="transit-body"><strong>Migros Restaurant</strong><small>Swiss supermarket cafeteria · GF items clearly labeled · Very reliable, multiple Geneva locations</small></div>
+        </div>
+        <div class="transit-step">
+          <span class="transit-icon">2.</span>
+          <div class="transit-body"><strong>Café du Soleil</strong><small>Historic Geneva institution in Carouge · Traditional Swiss dishes · GF options on request</small></div>
+        </div>
+        <div class="transit-step">
+          <span class="transit-icon">3.</span>
+          <div class="transit-body"><strong>Le Pain Quotidien</strong><small>International bakery chain · GF bread + menu options clearly marked · Reliable and easy</small></div>
+        </div>
+        <div class="transit-step">
+          <span class="transit-icon">4.</span>
+          <div class="transit-body"><strong>Inglewood Coffee & Kitchen</strong><small>Health-focused café · GF-friendly · Good for breakfast or lunch in the city center</small></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head" style="color:var(--geneva)">⭐ For Emma (16) · Geneva</div>
+      <div class="card-body">
+        <div class="transit-step">
+          <span class="transit-icon">⚛️</span>
+          <div class="transit-body"><strong>CERN Visitor Centre</strong><small>The lab that discovered the Higgs Boson · Free permanent exhibition · Book guided tours well ahead</small></div>
+        </div>
+        <div class="transit-step">
+          <span class="transit-icon">💦</span>
+          <div class="transit-body"><strong>Jet d'Eau</strong><small>Iconic 140m water fountain on the lake · Free · Walk the pier for epic photos</small></div>
+        </div>
+        <div class="transit-step">
+          <span class="transit-icon">🚣</span>
+          <div class="transit-body"><strong>Lake Geneva Paddleboat or Kayak</strong><small>Rent on the lakeshore · Alps as your backdrop · One of the most beautiful lakes in Europe</small></div>
+        </div>
+        <div class="transit-step">
+          <span class="transit-icon">🍫</span>
+          <div class="transit-body"><strong>Old Town Chocolate Trail</strong><small>Cobblestone streets + Swiss chocolate shops · Hit Läderach or Favarger for the best chocolate</small></div>
+        </div>
+        <div class="transit-step">
+          <span class="transit-icon">🎨</span>
+          <div class="transit-body"><strong>Carouge Neighborhood</strong><small>Geneva's artsy, bohemian quarter · Boutiques, street cafés, colorful architecture · Very walkable</small></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head" style="color:var(--geneva)">👥 Geneva Contacts</div>
+      <div class="card-body">
+        <div class="contact">
+          <div class="contact-avatar" style="background:#EAFAF1">🏠</div>
+          <div>
+            <div class="contact-name">Katie &amp; Dave</div>
+            <div class="contact-role">Hosts · July 13–14</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ BILBAO ═══════════════ -->
+  <div class="city-section" id="bilbao">
+    <div class="city-title-row">
+      <div class="city-pip" style="background:var(--bilbao)"></div>
+      <div class="city-title">Bilbao</div>
+      <div class="city-date-range">July 14 (overnight)</div>
+    </div>
+
+    <div class="info-grid">
+      <div class="info-tile">
+        <div class="tile-label">🏨 Staying At</div>
+        <div class="tile-value">Hotel Ercilla de Bilbao</div>
+        <div class="tile-sub">Autograph Collection · City center · <span class="badge badge-green">Booked</span></div>
+      </div>
+      <div class="info-tile">
+        <div class="tile-label">🌤️ July Weather</div>
+        <div class="weather-temp">22°C · 72°F</div>
+        <div class="tile-sub">Mild Basque Country, some chance of rain</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head" style="color:var(--bilbao)">✈️ Bilbao Airport (BIO) → Hotel Ercilla</div>
+      <div class="card-body">
+        <div style="font-size:0.74rem;color:var(--muted);margin-bottom:0.5rem">Hotel is in the city center — ~20 min from airport</div>
+        <div class="transit-step">
+          <span class="transit-icon">🚌</span>
+          <div class="transit-body">
+            <strong>Bus A3247</strong>
+            <small>Airport → Bilbao city center (Moyua stop is close to hotel)</small>
+          </div>
+          <span class="transit-time">30 min · €3</span>
+        </div>
+        <div class="transit-step">
+          <span class="transit-icon">🚕</span>
+          <div class="transit-body">
+            <strong>Taxi / Cabify</strong>
+            <small>Most convenient with luggage after flying from Geneva</small>
+          </div>
+          <span class="transit-time">20 min · €25–35</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head" style="color:var(--bilbao)">🚌 Bilbao → Santander (July 15 morning)</div>
+      <div class="card-body">
+        <div class="transit-step">
+          <span class="transit-icon">🚌</span>
+          <div class="transit-body">
+            <strong>ALSA Bus</strong>
+            <small>Direct, comfortable — book ahead</small>
+          </div>
+          <span class="transit-time">~1h 30min · €12–15</span>
+        </div>
+        <div class="transit-step">
+          <span class="transit-icon">🚂</span>
+          <div class="transit-body">
+            <strong>FEVE Train</strong>
+            <small>Scenic coastal route</small>
+          </div>
+          <span class="transit-time">~2h · €10–15</span>
+        </div>
+        <div class="transit-step">
+          <span class="transit-icon">🚗</span>
+          <div class="transit-body">
+            <strong>Rental Car / Taxi</strong>
+            <small>Most flexible, especially with luggage</small>
+          </div>
+          <span class="transit-time">~1h · €80–100</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ SANTANDER ═══════════════ -->
+  <div class="city-section" id="santander">
+    <div class="city-title-row">
+      <div class="city-pip" style="background:var(--santander)"></div>
+      <div class="city-title">Santander</div>
+      <div class="city-date-range">July 15–16</div>
+    </div>
+
+    <div class="info-grid">
+      <div class="info-tile">
+        <div class="tile-label">🏨 Staying At</div>
+        <div class="tile-value">Hotel Vincci Puerto Chico</div>
+        <div class="tile-sub">2 nights · <span class="badge badge-green">Booked</span></div>
+      </div>
+      <div class="info-tile">
+        <div class="tile-label">🌤️ July Weather</div>
+        <div class="weather-temp">21°C · 70°F</div>
+        <div class="tile-sub">Beautiful beach weather, mild Atlantic coast</div>
+      </div>
+    </div>
+
+    <div class="day-card">
+      <div class="day-head" style="background:var(--santander)">
+        <span>Wednesday, July 15</span><span class="day-tag">🏖️ Beach!</span>
+      </div>
+      <div class="day-body">
+        <div class="event">
+          <span class="event-time">Morning</span>
+          <span class="event-desc">🚌 Arrive from Bilbao</span>
+        </div>
+        <div class="event">
+          <span class="event-time">Afternoon</span>
+          <span class="event-desc">🏖️ Beach — Playa del Sardinero (main beach)</span>
+        </div>
+        <div class="event">
+          <span class="event-time">Evening</span>
+          <span class="event-desc">🍽️ Dinner with Bravo Kirini in Santander</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="day-card">
+      <div class="day-head" style="background:var(--santander)">
+        <span>Thursday, July 16</span><span class="day-tag">🏖️ Beach!</span>
+      </div>
+      <div class="day-body">
+        <div class="event">
+          <span class="event-time">All day</span>
+          <span class="event-desc">🌊 Beach &amp; hang with Bravo Kirini</span>
+        </div>
+        <div class="event">
+          <span class="event-time">⚠️ Note</span>
+          <span class="event-desc">Bilbao flight departs 8:55 AM July 17 — consider driving to Bilbao tonight (1.5 hrs) to avoid 6 AM departure</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head" style="color:var(--santander)">🌾 Gluten-Free Picks · Santander</div>
+      <div class="card-body">
+        <div style="font-size:0.72rem;color:var(--muted);margin-bottom:0.5rem">Spain has great GF awareness — look for "sin gluten" or FACE certification symbol</div>
+        <div class="transit-step">
+          <span class="transit-icon">1.</span>
+          <div class="transit-body"><strong>La Conveniente</strong><small>Wine bar + tapas in the old town · Many naturally GF pintxos · Ask "sin gluten"</small></div>
+        </div>
+        <div class="transit-step">
+          <span class="transit-icon">2.</span>
+          <div class="transit-body"><strong>Port seafood restaurants</strong><small>Fresh grilled fish at the harbor — naturally GF, just skip the bread · Ask the waiter to confirm</small></div>
+        </div>
+        <div class="transit-step">
+          <span class="transit-icon">3.</span>
+          <div class="transit-body"><strong>Bodega El Riojano</strong><small>Traditional Cantabrian · GF options available · Great local wine and atmosphere</small></div>
+        </div>
+        <div class="transit-step">
+          <span class="transit-icon">4.</span>
+          <div class="transit-body"><strong>Casa Lita</strong><small>Classic local cooking · Staff are helpful with GF requests · Great value</small></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head" style="color:var(--santander)">⭐ For Emma (16) · Santander</div>
+      <div class="card-body">
+        <div class="transit-step">
+          <span class="transit-icon">🏄</span>
+          <div class="transit-body"><strong>Surf or Paddleboard Lesson</strong><small>Cantabrian coast is fantastic for water sports · Playa del Sardinero has rental shops on the beach</small></div>
+        </div>
+        <div class="transit-step">
+          <span class="transit-icon">🏰</span>
+          <div class="transit-body"><strong>Palacio de la Magdalena</strong><small>Royal palace on a dramatic peninsula · Beautiful grounds, free to walk · Great photos</small></div>
+        </div>
+        <div class="transit-step">
+          <span class="transit-icon">🏖️</span>
+          <div class="transit-body"><strong>Playa del Sardinero</strong><small>One of the most beautiful beaches in northern Spain · Great waves, clean sand, beach bars</small></div>
+        </div>
+        <div class="transit-step">
+          <span class="transit-icon">🌊</span>
+          <div class="transit-body"><strong>Cabo Mayor Lighthouse</strong><small>Dramatic clifftop views of the Cantabrian Sea · Free · Short drive or taxi from beach</small></div>
+        </div>
+        <div class="transit-step">
+          <span class="transit-icon">🍦</span>
+          <div class="transit-body"><strong>El Sardinero Boardwalk Evening Stroll</strong><small>Ice cream, beach vibes, people watching · Classic Spanish summer paseo</small></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head" style="color:var(--santander)">👥 Santander Contacts</div>
+      <div class="card-body">
+        <div class="contact">
+          <div class="contact-avatar" style="background:#FEF9E7">🌊</div>
+          <div>
+            <div class="contact-name">Bravo Kirini</div>
+            <div class="contact-role">Dinner July 15 · Hang July 16</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ BARCELONA ═══════════════ -->
+  <div class="city-section" id="barcelona">
+    <div class="city-title-row">
+      <div class="city-pip" style="background:var(--barcelona)"></div>
+      <div class="city-title">Barcelona</div>
+      <div class="city-date-range">July 17–19</div>
+    </div>
+
+    <div class="info-grid">
+      <div class="info-tile">
+        <div class="tile-label">🏨 Staying At</div>
+        <div class="tile-value">Cotton House Hotel</div>
+        <div class="tile-sub">Autograph Collection · Conf. #83697772 · Booked by Josh · <span class="badge badge-green">Booked</span></div>
+      </div>
+      <div class="info-tile">
+        <div class="tile-label">🌤️ July Weather</div>
+        <div class="weather-temp">28°C · 82°F</div>
+        <div class="tile-sub">Hot &amp; sunny — sunscreen essential!</div>
+      </div>
+    </div>
+
+    <div class="info-grid">
+      <div class="info-tile">
+        <div class="tile-label">📍 Address</div>
+        <div class="tile-value" style="font-size:0.82rem">Gran Via de les Corts Catalanes, 670</div>
+        <div class="tile-sub">Barcelona 08010 · +34 93 450 5045</div>
+      </div>
+      <div class="info-tile">
+        <div class="tile-label">🛎️ Check-In / Out</div>
+        <div class="tile-value">3:00 PM July 17</div>
+        <div class="tile-sub">Check-out 12:00 PM July 19 · 1 King, City View</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head" style="color:var(--barcelona)">✈️ El Prat Airport (BCN) → Cotton House Hotel</div>
+      <div class="card-body">
+        <div style="font-size:0.74rem;color:var(--muted);margin-bottom:0.5rem">Hotel is on Gran Via — very central. Check-in not until 3 PM; drop luggage and explore!</div>
+        <div class="transit-step">
+          <span class="transit-icon">🚌</span>
+          <div class="transit-body">
+            <strong>Aerobus → Plaça Catalunya</strong>
+            <small>Then short 10-min walk or taxi to Gran Via 670</small>
+          </div>
+          <span class="transit-time">35 min · €6.75</span>
+        </div>
+        <div class="transit-step">
+          <span class="transit-icon">🚕</span>
+          <div class="transit-body">
+            <strong>Taxi / Cabify direct to hotel</strong>
+            <small>Best option with luggage — drop bags, go explore</small>
+          </div>
+          <span class="transit-time">25–35 min · €30–40</span>
+        </div>
+        <div class="transit-step">
+          <span class="transit-icon">🚇</span>
+          <div class="transit-body">
+            <strong>Metro L9 Sud → transfer → Passeig de Gràcia</strong>
+            <small>Passeig de Gràcia station is a 5-min walk to hotel</small>
+          </div>
+          <span class="transit-time">35–45 min · ~€5</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="day-card">
+      <div class="day-head" style="background:var(--barcelona)">
+        <span>Friday, July 17</span><span class="day-tag">✈️ Arrives BCN</span>
+      </div>
+      <div class="day-body">
+        <div class="event">
+          <span class="event-time">6:30 AM</span>
+          <span class="event-desc">🚗 Depart Santander → Bilbao Airport (~1.5 hrs)</span>
+        </div>
+        <div class="event">
+          <span class="event-time">8:55 AM</span>
+          <span class="event-desc">✈️ Departs Bilbao (BIO) → Barcelona (BCN)</span>
+        </div>
+        <div class="event">
+          <span class="event-time">Daytime</span>
+          <span class="event-desc">🏛️ <strong>Sagrada Família</strong> — without towers · Res. #9711946308 · includes audio guide · <span class="badge badge-green">Booked</span></span>
+        </div>
+        <div class="event">
+          <span class="event-time">Tip</span>
+          <span class="event-desc">📵 Save audio guide to your phone before arrival — mobile signal is weak inside</span>
+        </div>
+        <div class="event">
+          <span class="event-time">Evening</span>
+          <span class="event-desc">🌆 Explore El Born / Gothic Quarter, tapas · Support: WhatsApp +34 600 124 206</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="day-card">
+      <div class="day-head" style="background:var(--barcelona)">
+        <span>Saturday, July 18</span><span class="day-tag">All day</span>
+      </div>
+      <div class="day-body">
+        <div class="event">
+          <span class="event-time">Morning</span>
+          <span class="event-desc">🌳 <strong>Park Güell</strong> — with audio guide · Res. #9701799004 · <span class="badge badge-green">Booked</span></span>
+        </div>
+        <div class="event">
+          <span class="event-time">Tip</span>
+          <span class="event-desc">📵 Save audio guide to your phone before arrival — weak signal on site</span>
+        </div>
+        <div class="event">
+          <span class="event-time">Afternoon</span>
+          <span class="event-desc">🌊 Barceloneta Beach</span>
+        </div>
+        <div class="event">
+          <span class="event-time">Evening</span>
+          <span class="event-desc">🥂 Final dinner in Barcelona — celebrate!</span>
+        </div>
+        <div class="event">
+          <span class="event-time">⚽ Tonight</span>
+          <span class="event-desc">World Cup Third Place Match — ~9 PM local (3 PM ET) · check FIFA schedule</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="day-card">
+      <div class="day-head" style="background:var(--barcelona)">
+        <span>Sunday, July 19</span><span class="day-tag">✈️ Fly Home 8:00 AM</span>
+      </div>
+      <div class="day-body">
+        <div class="event">
+          <span class="event-time">Early AM</span>
+          <span class="event-desc">🚕 Head to El Prat Airport (arrive 2 hrs early = 6 AM)</span>
+        </div>
+        <div class="event">
+          <span class="event-time">8:00 AM</span>
+          <span class="event-desc">✈️ Fly home from Barcelona — adventure complete!</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+    <div class="card">
+      <div class="card-head" style="color:var(--barcelona)">🌾 Gluten-Free Picks · Barcelona</div>
+      <div class="card-body">
+        <div style="font-size:0.72rem;color:var(--muted);margin-bottom:0.5rem">Barcelona is one of the best European cities for GF — excellent awareness throughout</div>
+        <div class="transit-step">
+          <span class="transit-icon">1.</span>
+          <div class="transit-body"><strong>La Pepita</strong><small>Popular 100% GF bakery and brunch spot · Eixample neighborhood · Pastries, sandwiches, all safe</small></div>
+        </div>
+        <div class="transit-step">
+          <span class="transit-icon">2.</span>
+          <div class="transit-body"><strong>Honest Greens</strong><small>Fast-casual with every dish GF-labeled · Multiple Barcelona locations · Great salads and bowls</small></div>
+        </div>
+        <div class="transit-step">
+          <span class="transit-icon">3.</span>
+          <div class="transit-body"><strong>Flax & Kale</strong><small>Plant-based restaurant by Teresa Carles · Extensive GF menu · Beautiful space in El Raval</small></div>
+        </div>
+        <div class="transit-step">
+          <span class="transit-icon">4.</span>
+          <div class="transit-body"><strong>Parking Pizza</strong><small>GF pizza available · Casual and popular · Great for a relaxed dinner or lunch</small></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head" style="color:var(--barcelona)">⭐ For Emma (16) · Barcelona</div>
+      <div class="card-body">
+        <div class="transit-step">
+          <span class="transit-icon">🌅</span>
+          <div class="transit-body"><strong>Bunkers del Carmel</strong><small>Secret hilltop ruins with the best 360° sunset view over Barcelona · Locals' spot, not touristy · Bring a picnic</small></div>
+        </div>
+        <div class="transit-step">
+          <span class="transit-icon">🏛️</span>
+          <div class="transit-body"><strong>Gothic Quarter Wander</strong><small>Medieval streets, hidden squares, street performers, amazing energy day and night</small></div>
+        </div>
+        <div class="transit-step">
+          <span class="transit-icon">🍓</span>
+          <div class="transit-body"><strong>La Boqueria Market</strong><small>Incredible sensory overload of fresh fruit, food stalls, and color on Las Ramblas · Free to walk through</small></div>
+        </div>
+        <div class="transit-step">
+          <span class="transit-icon">🌊</span>
+          <div class="transit-body"><strong>Barceloneta Beach + Boardwalk</strong><small>Great swimming, beach bars, volleyball · Walk north to less crowded Mar Bella beach</small></div>
+        </div>
+        <div class="transit-step">
+          <span class="transit-icon">🏗️</span>
+          <div class="transit-body"><strong>La Pedrera (Casa Milà) Rooftop</strong><small>Gaudí's surreal rooftop terrace — wild chimneys and city views · More accessible than Sagrada Família crowds</small></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ PACKING LIST ═══════════════ -->
+  <div class="card">
+    <div class="card-head">🧳 Packing List — Carry-On + Backpack · 15 Nights · 1–2 Laundries</div>
+    <div class="card-body">
+      <div style="font-size:0.74rem;color:var(--muted);margin-bottom:0.75rem">Plan for ~6–7 days between laundries. London is mild/rainy, Barcelona is hot — pack layers you can mix.</div>
+
+      <div style="font-weight:700;font-size:0.78rem;text-transform:uppercase;letter-spacing:0.04em;color:var(--muted);margin-bottom:0.4rem">👗 Clothes</div>
+      <div class="todo-item" onclick="toggleTodo(this)"><div class="todo-box"></div><span class="todo-label">3 tops / blouses (mix casual + one nicer for Paris dinners)</span></div>
+      <div class="todo-item" onclick="toggleTodo(this)"><div class="todo-box"></div><span class="todo-label">2 dresses or skirts (pack light, doubles for day/night)</span></div>
+      <div class="todo-item" onclick="toggleTodo(this)"><div class="todo-box"></div><span class="todo-label">1 pair shorts (Santander + Barcelona beach)</span></div>
+      <div class="todo-item" onclick="toggleTodo(this)"><div class="todo-box"></div><span class="todo-label">1 pair lightweight pants / jeans (London, Versailles, Paris)</span></div>
+      <div class="todo-item" onclick="toggleTodo(this)"><div class="todo-box"></div><span class="todo-label">1 swimsuit + cover-up (Santander + Barceloneta)</span></div>
+      <div class="todo-item" onclick="toggleTodo(this)"><div class="todo-box"></div><span class="todo-label">Light cardigan or linen shirt (Paris evenings, a/c in restaurants)</span></div>
+      <div class="todo-item" onclick="toggleTodo(this)"><div class="todo-box"></div><span class="todo-label">Rain jacket / windbreaker (London! also Bilbao/Santander)</span></div>
+      <div class="todo-item" onclick="toggleTodo(this)"><div class="todo-box"></div><span class="todo-label">PJs or sleep shorts</span></div>
+      <div class="todo-item" onclick="toggleTodo(this)"><div class="todo-box"></div><span class="todo-label">7 pairs underwear + 6 pairs socks</span></div>
+
+      <div style="font-weight:700;font-size:0.78rem;text-transform:uppercase;letter-spacing:0.04em;color:var(--muted);margin:0.75rem 0 0.4rem">👟 Shoes (3 max)</div>
+      <div class="todo-item" onclick="toggleTodo(this)"><div class="todo-box"></div><span class="todo-label">Comfortable walking sneakers (cobblestones in Paris/Barcelona — your feet will thank you)</span></div>
+      <div class="todo-item" onclick="toggleTodo(this)"><div class="todo-box"></div><span class="todo-label">Sandals that can dress up (beach → dinner)</span></div>
+      <div class="todo-item" onclick="toggleTodo(this)"><div class="todo-box"></div><span class="todo-label">Flip flops (beach days)</span></div>
+
+      <div style="font-weight:700;font-size:0.78rem;text-transform:uppercase;letter-spacing:0.04em;color:var(--muted);margin:0.75rem 0 0.4rem">📄 Documents</div>
+      <div class="todo-item" onclick="toggleTodo(this)"><div class="todo-box"></div><span class="todo-label">Passports (needed for Eurostar — add to booking!)</span></div>
+      <div class="todo-item" onclick="toggleTodo(this)"><div class="todo-box"></div><span class="todo-label">Travel insurance cards</span></div>
+      <div class="todo-item" onclick="toggleTodo(this)"><div class="todo-box"></div><span class="todo-label">Hotel confirmations + Eurostar + Eurorail downloaded offline</span></div>
+      <div class="todo-item" onclick="toggleTodo(this)"><div class="todo-box"></div><span class="todo-label">Notify bank / credit cards of travel</span></div>
+
+      <div style="font-weight:700;font-size:0.78rem;text-transform:uppercase;letter-spacing:0.04em;color:var(--muted);margin:0.75rem 0 0.4rem">🔌 Tech</div>
+      <div class="todo-item" onclick="toggleTodo(this)"><div class="todo-box"></div><span class="todo-label">UK plug adapter (Type G — different from Europe!)</span></div>
+      <div class="todo-item" onclick="toggleTodo(this)"><div class="todo-box"></div><span class="todo-label">EU plug adapter (Type C — for France, Switzerland, Spain)</span></div>
+      <div class="todo-item" onclick="toggleTodo(this)"><div class="todo-box"></div><span class="todo-label">Portable charger / power bank</span></div>
+      <div class="todo-item" onclick="toggleTodo(this)"><div class="todo-box"></div><span class="todo-label">Phone charger + earbuds</span></div>
+      <div class="todo-item" onclick="toggleTodo(this)"><div class="todo-box"></div><span class="todo-label">Download Sagrada Família + Park Güell audio guides before arriving (weak signal on site)</span></div>
+
+      <div style="font-weight:700;font-size:0.78rem;text-transform:uppercase;letter-spacing:0.04em;color:var(--muted);margin:0.75rem 0 0.4rem">🧴 Toiletries (carry-on safe)</div>
+      <div class="todo-item" onclick="toggleTodo(this)"><div class="todo-box"></div><span class="todo-label">Travel-size shampoo / conditioner / body wash</span></div>
+      <div class="todo-item" onclick="toggleTodo(this)"><div class="todo-box"></div><span class="todo-label">SPF 50 sunscreen (Barcelona + Santander beach!)</span></div>
+      <div class="todo-item" onclick="toggleTodo(this)"><div class="todo-box"></div><span class="todo-label">Sunglasses + sun hat</span></div>
+      <div class="todo-item" onclick="toggleTodo(this)"><div class="todo-box"></div><span class="todo-label">Small microfiber beach towel (saves space vs. full towel)</span></div>
+      <div class="todo-item" onclick="toggleTodo(this)"><div class="todo-box"></div><span class="todo-label">Medications / vitamins</span></div>
+      <div class="todo-item" onclick="toggleTodo(this)"><div class="todo-box"></div><span class="todo-label">Blister pads (cobblestones are no joke)</span></div>
+
+      <div style="font-weight:700;font-size:0.78rem;text-transform:uppercase;letter-spacing:0.04em;color:var(--muted);margin:0.75rem 0 0.4rem">🎒 Day Bag (backpack or tote)</div>
+      <div class="todo-item" onclick="toggleTodo(this)"><div class="todo-box"></div><span class="todo-label">Reusable water bottle</span></div>
+      <div class="todo-item" onclick="toggleTodo(this)"><div class="todo-box"></div><span class="todo-label">Small crossbody bag for evenings (pickpocket-safe in Barcelona)</span></div>
+      <div class="todo-item" onclick="toggleTodo(this)"><div class="todo-box"></div><span class="todo-label">Foldable tote for markets + shopping</span></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ TODO LIST ═══════════════ -->
+  <div class="card">
+    <div class="card-head">📋 Still To Do</div>
+    <div class="card-body" id="todoList">
+      <div class="todo-item" onclick="toggleTodo(this)">
+        <div class="todo-box"></div>
+        <span class="todo-label">Add passport info to Eurostar booking (July 9)</span>
+      </div>
+      <div class="todo-item" onclick="toggleTodo(this)">
+        <div class="todo-box"></div>
+        <span class="todo-label">Book Bilbao → Santander transport (July 15 morning)</span>
+      </div>
+      <div class="todo-item" onclick="toggleTodo(this)">
+        <div class="todo-box"></div>
+        <span class="todo-label">Decide: drive to Bilbao July 16 night vs. very early July 17 departure from Santander</span>
+      </div>
+      <div class="todo-item" onclick="toggleTodo(this)">
+        <div class="todo-box"></div>
+        <span class="todo-label">Confirm which day is Sagrada Família vs. Park Güell (July 17 vs 18)</span>
+      </div>
+      <div class="todo-item" onclick="toggleTodo(this)">
+        <div class="todo-box"></div>
+        <span class="todo-label">Review <a href="https://chatgpt.com/share/6a040b2e-6eec-83e8-931d-48fcda9cc413" target="_blank">London activity ideas (ChatGPT list)</a></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">Made with love for Laura &amp; Emma · Europe 2026 🌍</div>
+</div>
+
+<script>
+// ── Scroll-spy nav ──
+const sections = document.querySelectorAll('.city-section');
+const links    = document.querySelectorAll('.city-nav a');
+
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      links.forEach(l => l.classList.remove('active'));
+      const a = document.querySelector(`.city-nav a[href="#${e.target.id}"]`);
+      if (a) {
+        a.classList.add('active');
+        a.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+      }
+    }
+  });
+}, { rootMargin: '-40px 0px -60% 0px', threshold: 0 });
+
+sections.forEach(s => observer.observe(s));
+
+// ── Smooth scroll for nav links ──
+links.forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    document.querySelector(a.getAttribute('href'))
+      .scrollIntoView({ behavior: 'smooth' });
+  });
+});
+
+// ── Todo checkboxes ──
+function toggleTodo(el) {
+  el.classList.toggle('done');
+  el.querySelector('.todo-box').textContent = el.classList.contains('done') ? '✓' : '';
+}
+</script>
+</body>
+</html>
